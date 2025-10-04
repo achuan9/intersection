@@ -178,17 +178,6 @@
           </div>
 
           <div class="form-group">
-            <label> <input type="checkbox" id="showLanePoints" /> 车道分割线 </label>
-            <div style="margin-left: 20px; margin-top: 5px">
-              <label><input type="checkbox" id="showImportDividers" /> 进口道分割线（左侧）</label
-              ><br />
-              <label><input type="checkbox" id="showExportDividers" /> 出口道分割线（右侧）</label
-              ><br />
-              <label><input type="checkbox" id="showCenterDividers" /> 中线分割线</label>
-            </div>
-          </div>
-
-          <div class="form-group">
             <label> <input type="checkbox" id="showCrosswalkPoints" /> 人行横道顶点 </label>
           </div>
 
@@ -295,7 +284,7 @@
           }
         }
 
-        // 计算双向道路的8个关键点位（基于车道矩形位置）
+        // 计算双向道路的8个关键点位（中线左右对称分布）
         _calculateRoadPoints(center, roadLength, roadWidth, roadDirX, roadDirY, perpX, perpY) {
           const laneWidth = parseFloat(document.getElementById('laneWidth').value)
           const dividerWidth = parseFloat(document.getElementById('dividerWidth').value)
@@ -311,41 +300,50 @@
           // 计算分割点距离路口中心
           const divisionDistance = roadLength * 0.3
 
-          // 进口道4个端点（左侧）- 基于车道矩形实际位置
+          // 中线左右对称计算
+          const halfImportWidth = importWidth / 2
+          const halfExportWidth = exportWidth / 2
+          const halfDividerWidth = dividerWidth / 2
+
+          // 进口道中心位置（中线左侧）
+          const importCenterOffset = -halfDividerWidth - halfImportWidth
+          // 出口道中心位置（中线右侧）
+          const exportCenterOffset = halfDividerWidth + halfExportWidth
+
+          // 进口道4个端点（左侧）- 基于进口道中心偏移
           const leftFarLeft = {
-            x: center.x + roadDirX * roadLength + perpX * importWidth,
-            y: center.y + roadDirY * roadLength + perpY * importWidth,
+            x: center.x + roadDirX * roadLength + perpX * (importCenterOffset + importWidth),
+            y: center.y + roadDirY * roadLength + perpY * (importCenterOffset + importWidth),
           }
           const leftFarRight = {
-            x: center.x + roadDirX * roadLength,
-            y: center.y + roadDirY * roadLength,
+            x: center.x + roadDirX * roadLength + perpX * importCenterOffset,
+            y: center.y + roadDirY * roadLength + perpY * importCenterOffset,
           }
           const leftNearLeft = {
-            x: center.x + roadDirX * divisionDistance + perpX * importWidth,
-            y: center.y + roadDirY * divisionDistance + perpY * importWidth,
+            x: center.x + roadDirX * divisionDistance + perpX * (importCenterOffset + importWidth),
+            y: center.y + roadDirY * divisionDistance + perpY * (importCenterOffset + importWidth),
           }
           const leftNearRight = {
-            x: center.x + roadDirX * divisionDistance,
-            y: center.y + roadDirY * divisionDistance,
+            x: center.x + roadDirX * divisionDistance + perpX * importCenterOffset,
+            y: center.y + roadDirY * divisionDistance + perpY * importCenterOffset,
           }
 
-          // 出口道4个端点（右侧）- 基于车道矩形实际位置
-          const centerOffset = (importWidth + dividerWidth) / 2
+          // 出口道4个端点（右侧）- 基于出口道中心偏移
           const rightFarLeft = {
-            x: center.x + roadDirX * roadLength - perpX * centerOffset,
-            y: center.y + roadDirY * roadLength - perpY * centerOffset,
+            x: center.x + roadDirX * roadLength + perpX * exportCenterOffset,
+            y: center.y + roadDirY * roadLength + perpY * exportCenterOffset,
           }
           const rightFarRight = {
-            x: center.x + roadDirX * roadLength - perpX * (centerOffset + exportWidth),
-            y: center.y + roadDirY * roadLength - perpY * (centerOffset + exportWidth),
+            x: center.x + roadDirX * roadLength + perpX * (exportCenterOffset - exportWidth),
+            y: center.y + roadDirY * roadLength + perpY * (exportCenterOffset - exportWidth),
           }
           const rightNearLeft = {
-            x: center.x + roadDirX * divisionDistance - perpX * centerOffset,
-            y: center.y + roadDirY * divisionDistance - perpY * centerOffset,
+            x: center.x + roadDirX * divisionDistance + perpX * exportCenterOffset,
+            y: center.y + roadDirY * divisionDistance + perpY * exportCenterOffset,
           }
           const rightNearRight = {
-            x: center.x + roadDirX * divisionDistance - perpX * (centerOffset + exportWidth),
-            y: center.y + roadDirY * divisionDistance - perpY * (centerOffset + exportWidth),
+            x: center.x + roadDirX * divisionDistance + perpX * (exportCenterOffset - exportWidth),
+            y: center.y + roadDirY * divisionDistance + perpY * (exportCenterOffset - exportWidth),
           }
 
           return {
@@ -376,151 +374,9 @@
           return '南'
         }
 
-        // 为每条道路生成车道分割线
+        // 为每条道路生成车道（移除车道分割线功能）
         _generateLanes(laneWidth, roadLength) {
-          // 获取分割线宽度参数
-          const dividerWidth = parseFloat(document.getElementById('dividerWidth').value)
-
-          this.roads.forEach((road) => {
-            // 计算道路方向的垂直向量（法向量）
-            const dx = road.points.rightFarLeft.x - this.center.x
-            const dy = road.points.rightFarLeft.y - this.center.y
-            const length = Math.sqrt(dx * dx + dy * dy)
-
-            // 单位法向量
-            const nx = -dy / length
-            const ny = dx / length
-
-            // 车道布局：进口道3条车道，出口道3条车道
-            const importLaneCount = 3 // 进口道：右转、直行、左转
-            const exportLaneCount = 3 // 出口道：直行、直行、直行
-
-            // 计算车道分割线
-            this._generateLaneDividers(
-              road,
-              laneWidth,
-              dividerWidth,
-              importLaneCount,
-              exportLaneCount,
-              nx,
-              ny,
-            )
-          })
-        }
-
-        // 生成车道分割线
-        _generateLaneDividers(
-          road,
-          laneWidth,
-          dividerWidth,
-          importLaneCount,
-          exportLaneCount,
-          nx,
-          ny,
-        ) {
-          // 获取进出口道关键点位
-          const importStart = road.points.leftNearLeft // 进口道起点（左侧）
-          const importEnd = road.points.leftFarLeft // 进口道终点（左侧）
-          const exportStart = road.points.rightNearLeft // 出口道起点（右侧）
-          const exportEnd = road.points.rightFarLeft // 出口道终点（右侧）
-
-          // 进口道车道分割线（2条）
-          for (let i = 1; i < importLaneCount; i++) {
-            // 计算分割线在进口道中的位置（基于车道宽度）
-            const laneOffset = i * laneWidth
-
-            this.lanes.push({
-              id: `${road.id}_import_divider_${i}`,
-              type: 'import_divider',
-              laneIndex: i,
-              width: dividerWidth, // 使用配置的分割线宽度
-              centerLine: {
-                start: {
-                  x: importStart.x + nx * laneOffset,
-                  y: importStart.y + ny * laneOffset,
-                },
-                end: {
-                  x: importEnd.x + nx * laneOffset,
-                  y: importEnd.y + ny * laneOffset,
-                },
-              },
-              boundaries: this._calculateLaneBoundaries(
-                {
-                  x: importStart.x + nx * laneOffset,
-                  y: importStart.y + ny * laneOffset,
-                },
-                {
-                  x: importEnd.x + nx * laneOffset,
-                  y: importEnd.y + ny * laneOffset,
-                },
-                dividerWidth,
-              ),
-            })
-          }
-
-          // 出口道车道分割线（2条）
-          for (let i = 1; i < exportLaneCount; i++) {
-            // 计算分割线在出口道中的位置（基于车道宽度）
-            const laneOffset = i * laneWidth
-
-            this.lanes.push({
-              id: `${road.id}_export_divider_${i}`,
-              type: 'export_divider',
-              laneIndex: i,
-              width: dividerWidth, // 使用配置的分割线宽度
-              centerLine: {
-                start: {
-                  x: exportStart.x - nx * laneOffset,
-                  y: exportStart.y - ny * laneOffset,
-                },
-                end: {
-                  x: exportEnd.x - nx * laneOffset,
-                  y: exportEnd.y - ny * laneOffset,
-                },
-              },
-              boundaries: this._calculateLaneBoundaries(
-                {
-                  x: exportStart.x - nx * laneOffset,
-                  y: exportStart.y - ny * laneOffset,
-                },
-                {
-                  x: exportEnd.x - nx * laneOffset,
-                  y: exportEnd.y - ny * laneOffset,
-                },
-                dividerWidth,
-              ),
-            })
-          }
-
-          // 进出口道中间的分割线（中线分割线）
-          const centerOffset = (laneWidth * importLaneCount + dividerWidth) / 2
-          this.lanes.push({
-            id: `${road.id}_center_divider`,
-            type: 'center_divider',
-            laneIndex: 0,
-            width: dividerWidth, // 使用配置的分割线宽度
-            centerLine: {
-              start: {
-                x: importStart.x + nx * centerOffset,
-                y: importStart.y + ny * centerOffset,
-              },
-              end: {
-                x: importEnd.x + nx * centerOffset,
-                y: importEnd.y + ny * centerOffset,
-              },
-            },
-            boundaries: this._calculateLaneBoundaries(
-              {
-                x: importStart.x + nx * centerOffset,
-                y: importStart.y + ny * centerOffset,
-              },
-              {
-                x: importEnd.x + nx * centerOffset,
-                y: importEnd.y + ny * centerOffset,
-              },
-              dividerWidth,
-            ),
-          })
+          // 暂时保留空函数，车道分割线功能已移除
         }
 
         // 计算车道边界
@@ -764,43 +620,53 @@
           data.roads.forEach((road, roadIndex) => {
             const direction = road.direction || `方向${roadIndex}`
 
-            // 计算道路方向的垂直向量（法向量）
+            // 计算道路方向向量和垂直向量
             const dx = Math.cos(road.angle)
             const dy = Math.sin(road.angle)
-            const nx = -dy // 法向量
+            const nx = -dy // 法向量（垂直向左）
             const ny = dx
 
             // 计算车道布局
-            const importLaneCount = 3 // 进口道3条车道
-            const exportLaneCount = 3 // 出口道3条车道
-            const importWidth = laneWidth * importLaneCount
-            const exportWidth = laneWidth * exportLaneCount
+            const laneCount = 3 // 每条道路3条车道
+            const laneWidth_total = laneWidth * laneCount
 
             // 计算分割点距离路口中心
             const roadLength = parseFloat(document.getElementById('roadLength').value)
             const divisionDistance = roadLength * 0.3
 
-            // 绘制进口道车道矩形（3条车道）
-            for (let i = 0; i < importLaneCount; i++) {
-              const laneOffset = i * laneWidth
-              const nextLaneOffset = (i + 1) * laneWidth
+            // 车道位置计算（基于道路中线镜像对称）
+            const halfLaneWidth = laneWidth_total / 2
+            const halfDividerWidth = dividerWidth / 2
+
+            // 进口道位置范围（道路法向量左侧）
+            const importStartOffset = -(halfDividerWidth + laneWidth_total)
+            const importEndOffset = -halfDividerWidth
+
+            // 出口道位置范围（道路法向量右侧）
+            const exportStartOffset = halfDividerWidth
+            const exportEndOffset = halfDividerWidth + laneWidth_total
+
+            // 绘制进口道车道矩形（3条车道）- 中线左侧
+            for (let i = 0; i < laneCount; i++) {
+              const laneStartOffset = importStartOffset + i * laneWidth
+              const laneEndOffset = importStartOffset + (i + 1) * laneWidth
 
               // 车道矩形的四个顶点
               const p1 = {
-                x: this.center.x + dx * divisionDistance + nx * laneOffset,
-                y: this.center.y + dy * divisionDistance + ny * laneOffset,
+                x: this.center.x + dx * divisionDistance + nx * laneStartOffset,
+                y: this.center.y + dy * divisionDistance + ny * laneStartOffset,
               }
               const p2 = {
-                x: this.center.x + dx * roadLength + nx * laneOffset,
-                y: this.center.y + dy * roadLength + ny * laneOffset,
+                x: this.center.x + dx * roadLength + nx * laneStartOffset,
+                y: this.center.y + dy * roadLength + ny * laneStartOffset,
               }
               const p3 = {
-                x: this.center.x + dx * roadLength + nx * nextLaneOffset,
-                y: this.center.y + dy * roadLength + ny * nextLaneOffset,
+                x: this.center.x + dx * roadLength + nx * laneEndOffset,
+                y: this.center.y + dy * roadLength + ny * laneEndOffset,
               }
               const p4 = {
-                x: this.center.x + dx * divisionDistance + nx * nextLaneOffset,
-                y: this.center.y + dy * divisionDistance + ny * nextLaneOffset,
+                x: this.center.x + dx * divisionDistance + nx * laneEndOffset,
+                y: this.center.y + dy * divisionDistance + ny * laneEndOffset,
               }
 
               // 绘制车道矩形
@@ -811,8 +677,8 @@
               ctx.lineTo(p4.x * scale, p4.y * scale)
               ctx.closePath()
 
-              // 设置车道颜色（进口道）
-              ctx.fillStyle = `rgba(46, 204, 113, 0.3)` // 绿色半透明
+              // 设置车道颜色（进口道 - 绿色）
+              ctx.fillStyle = `rgba(46, 204, 113, 0.3)`
               ctx.fill()
               ctx.strokeStyle = '#2ecc71'
               ctx.lineWidth = 1
@@ -827,28 +693,27 @@
               ctx.fillText(`进口道${i + 1}`, centerX * scale, centerY * scale)
             }
 
-            // 绘制出口道车道矩形（3条车道）
-            for (let i = 0; i < exportLaneCount; i++) {
-              const laneOffset = i * laneWidth
-              const nextLaneOffset = (i + 1) * laneWidth
+            // 绘制出口道车道矩形（3条车道）- 中线右侧
+            for (let i = 0; i < laneCount; i++) {
+              const laneStartOffset = exportEndOffset - (i + 1) * laneWidth
+              const laneEndOffset = exportEndOffset - i * laneWidth
 
-              // 车道矩形的四个顶点（考虑分割线宽度）
-              const centerOffset = (importWidth + dividerWidth) / 2
+              // 车道矩形的四个顶点
               const p1 = {
-                x: this.center.x + dx * divisionDistance - nx * (centerOffset + laneOffset),
-                y: this.center.y + dy * divisionDistance - ny * (centerOffset + laneOffset),
+                x: this.center.x + dx * divisionDistance + nx * laneStartOffset,
+                y: this.center.y + dy * divisionDistance + ny * laneStartOffset,
               }
               const p2 = {
-                x: this.center.x + dx * roadLength - nx * (centerOffset + laneOffset),
-                y: this.center.y + dy * roadLength - ny * (centerOffset + laneOffset),
+                x: this.center.x + dx * roadLength + nx * laneStartOffset,
+                y: this.center.y + dy * roadLength + ny * laneStartOffset,
               }
               const p3 = {
-                x: this.center.x + dx * roadLength - nx * (centerOffset + nextLaneOffset),
-                y: this.center.y + dy * roadLength - ny * (centerOffset + nextLaneOffset),
+                x: this.center.x + dx * roadLength + nx * laneEndOffset,
+                y: this.center.y + dy * roadLength + ny * laneEndOffset,
               }
               const p4 = {
-                x: this.center.x + dx * divisionDistance - nx * (centerOffset + nextLaneOffset),
-                y: this.center.y + dy * divisionDistance - ny * (centerOffset + nextLaneOffset),
+                x: this.center.x + dx * divisionDistance + nx * laneEndOffset,
+                y: this.center.y + dy * divisionDistance + ny * laneEndOffset,
               }
 
               // 绘制车道矩形
@@ -859,8 +724,8 @@
               ctx.lineTo(p4.x * scale, p4.y * scale)
               ctx.closePath()
 
-              // 设置车道颜色（出口道）
-              ctx.fillStyle = `rgba(230, 126, 34, 0.3)` // 橙色半透明
+              // 设置车道颜色（出口道 - 橙色）
+              ctx.fillStyle = `rgba(230, 126, 34, 0.3)`
               ctx.fill()
               ctx.strokeStyle = '#e67e22'
               ctx.lineWidth = 1
@@ -881,7 +746,6 @@
         _drawPoints(ctx, data, scale) {
           const showCenter = document.getElementById('showCenter').checked
           const showRoadPoints = document.getElementById('showRoadPoints').checked
-          const showLanePoints = document.getElementById('showLanePoints').checked
           const showCrosswalkPoints = document.getElementById('showCrosswalkPoints').checked
           const showStopLinePoints = document.getElementById('showStopLinePoints').checked
           const showCoordinates = document.getElementById('showCoordinates').checked
@@ -994,75 +858,6 @@
                   showCoordinates,
                   `${direction}右近右`,
                 )
-              }
-            })
-          }
-
-          // 绘制车道分割线
-          if (showLanePoints) {
-            const showImportDividers = document.getElementById('showImportDividers').checked
-            const showExportDividers = document.getElementById('showExportDividers').checked
-            const showCenterDividers = document.getElementById('showCenterDividers').checked
-
-            data.lanes.forEach((lane, index) => {
-              let shouldShow = false
-              let color = '#666'
-              let label = ''
-
-              if (lane.type === 'import_divider' && showImportDividers) {
-                shouldShow = true
-                color = '#2ecc71' // 绿色：进口道分割线（左侧）
-                label = `进口道分割线${lane.laneIndex}`
-              } else if (lane.type === 'export_divider' && showExportDividers) {
-                shouldShow = true
-                color = '#e67e22' // 橙色：出口道分割线（右侧）
-                label = `出口道分割线${lane.laneIndex}`
-              } else if (lane.type === 'center_divider' && showCenterDividers) {
-                shouldShow = true
-                color = '#e74c3c' // 红色：中线分割线
-                label = '中线分割线'
-              }
-
-              if (shouldShow) {
-                // 分割线起点
-                ctx.beginPath()
-                ctx.arc(
-                  lane.centerLine.start.x * scale,
-                  lane.centerLine.start.y * scale,
-                  3,
-                  0,
-                  Math.PI * 2,
-                )
-                ctx.fillStyle = color
-                ctx.fill()
-
-                // 分割线终点
-                ctx.beginPath()
-                ctx.arc(
-                  lane.centerLine.end.x * scale,
-                  lane.centerLine.end.y * scale,
-                  3,
-                  0,
-                  Math.PI * 2,
-                )
-                ctx.fillStyle = color
-                ctx.fill()
-
-                if (showCoordinates) {
-                  ctx.fillStyle = '#333'
-                  ctx.font = '8px Arial'
-                  ctx.textAlign = 'center'
-                  ctx.fillText(
-                    label,
-                    lane.centerLine.end.x * scale,
-                    lane.centerLine.end.y * scale - 8,
-                  )
-                  ctx.fillText(
-                    `(${lane.centerLine.end.x}, ${lane.centerLine.end.y})`,
-                    lane.centerLine.end.x * scale,
-                    lane.centerLine.end.y * scale + 12,
-                  )
-                }
               }
             })
           }
@@ -1242,10 +1037,6 @@
           'showLeftPoints',
           'showRightPoints',
           'showLaneRectangles',
-          'showLanePoints',
-          'showImportDividers',
-          'showExportDividers',
-          'showCenterDividers',
           'showCrosswalkPoints',
           'showStopLinePoints',
           'showCoordinates',
