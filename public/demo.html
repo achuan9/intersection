@@ -146,6 +146,13 @@
         </div>
 
         <div class="form-group">
+          <label for="pixelScale">像素比例 (像素/米)</label>
+          <input type="number" id="pixelScale" value="10" min="1" max="100" step="1" />
+          <small style="color: #666; font-size: 12px">配置单位转换：1米 = ?像素</small>
+          <div id="pixelScaleInfo" style="margin-top: 5px; font-size: 12px; color: #3498db"></div>
+        </div>
+
+        <div class="form-group">
           <label for="dividerWidth">分割线宽度 (米)</label>
           <input type="number" id="dividerWidth" value="0.15" min="0.05" max="0.5" step="0.05" />
         </div>
@@ -211,6 +218,10 @@
           this.lanes = []
           this.crosswalks = []
           this.stopLines = []
+          this.config = {
+            pixelScale: 10, // 默认：1米 = 10像素
+            unitType: 'meter', // 内部单位类型
+          }
         }
 
         /**
@@ -219,9 +230,21 @@
          * @param {number} laneWidth - 车道宽度
          * @param {number} roadLength - 道路长度
          * @param {number} intersectionRadius - 路口半径
+         * @param {number} pixelScale - 像素比例 (可选，不传则使用当前配置)
          */
-        generate(roadCount, laneWidth, roadLength, intersectionRadius) {
+        generate(roadCount, laneWidth, roadLength, intersectionRadius, pixelScale) {
           this._reset()
+
+          // 更新像素比例配置
+          if (pixelScale !== undefined) {
+            this.config.pixelScale = pixelScale
+          } else {
+            // 从界面获取当前配置
+            const pixelScaleInput = document.getElementById('pixelScale')
+            if (pixelScaleInput) {
+              this.config.pixelScale = parseFloat(pixelScaleInput.value)
+            }
+          }
 
           // 1. 生成道路几何结构
           this._generateRoads(roadCount, roadLength, laneWidth)
@@ -497,54 +520,116 @@
 
         // 获取输出数据
         _getOutput() {
+          const pixelScale = this.config.pixelScale
+
           return {
-            center: this._roundCoordinates(this.center),
-            roads: this.roads.map((road) => ({
-              ...road,
-              points: {
-                leftFarLeft: this._roundCoordinates(road.points.leftFarLeft),
-                leftFarRight: this._roundCoordinates(road.points.leftFarRight),
-                leftNearLeft: this._roundCoordinates(road.points.leftNearLeft),
-                leftNearRight: this._roundCoordinates(road.points.leftNearRight),
-                rightFarLeft: this._roundCoordinates(road.points.rightFarLeft),
-                rightFarRight: this._roundCoordinates(road.points.rightFarRight),
-                rightNearLeft: this._roundCoordinates(road.points.rightNearLeft),
-                rightNearRight: this._roundCoordinates(road.points.rightNearRight),
-              },
-              // 保持向后兼容
-              centerLine: {
-                start: this._roundCoordinates(this.center),
-                end: this._roundCoordinates(road.points.rightFarLeft),
-              },
-            })),
-            lanes: this.lanes.map((lane) => ({
-              ...lane,
-              centerLine: {
-                start: this._roundCoordinates(lane.centerLine.start),
-                end: this._roundCoordinates(lane.centerLine.end),
-              },
-              boundaries: {
-                left: {
-                  start: this._roundCoordinates(lane.boundaries.left.start),
-                  end: this._roundCoordinates(lane.boundaries.left.end),
+            // 元数据
+            metadata: {
+              pixelScale: pixelScale,
+              unitType: 'meter',
+              coordinateSystem: 'cartesian',
+              generatedAt: new Date().toISOString(),
+            },
+
+            // 几何数据（米单位）
+            geometry: {
+              center: this._roundCoordinates(this.center),
+              roads: this.roads.map((road) => ({
+                ...road,
+                points: {
+                  leftFarLeft: this._roundCoordinates(road.points.leftFarLeft),
+                  leftFarRight: this._roundCoordinates(road.points.leftFarRight),
+                  leftNearLeft: this._roundCoordinates(road.points.leftNearLeft),
+                  leftNearRight: this._roundCoordinates(road.points.leftNearRight),
+                  rightFarLeft: this._roundCoordinates(road.points.rightFarLeft),
+                  rightFarRight: this._roundCoordinates(road.points.rightFarRight),
+                  rightNearLeft: this._roundCoordinates(road.points.rightNearLeft),
+                  rightNearRight: this._roundCoordinates(road.points.rightNearRight),
                 },
-                right: {
-                  start: this._roundCoordinates(lane.boundaries.right.start),
-                  end: this._roundCoordinates(lane.boundaries.right.end),
+                // 保持向后兼容
+                centerLine: {
+                  start: this._roundCoordinates(this.center),
+                  end: this._roundCoordinates(road.points.rightFarLeft),
                 },
-              },
-            })),
-            crosswalks: this.crosswalks.map((crosswalk) => ({
-              ...crosswalk,
-              vertices: crosswalk.vertices.map((vertex) => this._roundCoordinates(vertex)),
-            })),
-            stopLines: this.stopLines.map((stopLine) => ({
-              ...stopLine,
-              line: {
-                start: this._roundCoordinates(stopLine.line.start),
-                end: this._roundCoordinates(stopLine.line.end),
-              },
-            })),
+              })),
+              lanes: this.lanes.map((lane) => ({
+                ...lane,
+                centerLine: {
+                  start: this._roundCoordinates(lane.centerLine.start),
+                  end: this._roundCoordinates(lane.centerLine.end),
+                },
+                boundaries: {
+                  left: {
+                    start: this._roundCoordinates(lane.boundaries.left.start),
+                    end: this._roundCoordinates(lane.boundaries.left.end),
+                  },
+                  right: {
+                    start: this._roundCoordinates(lane.boundaries.right.start),
+                    end: this._roundCoordinates(lane.boundaries.right.end),
+                  },
+                },
+              })),
+              crosswalks: this.crosswalks.map((crosswalk) => ({
+                ...crosswalk,
+                vertices: crosswalk.vertices.map((vertex) => this._roundCoordinates(vertex)),
+              })),
+              stopLines: this.stopLines.map((stopLine) => ({
+                ...stopLine,
+                line: {
+                  start: this._roundCoordinates(stopLine.line.start),
+                  end: this._roundCoordinates(stopLine.line.end),
+                },
+              })),
+            },
+
+            // 像素坐标数据
+            pixels: {
+              center: this.toPixels(this._roundCoordinates(this.center)),
+              roads: this.roads.map((road) => ({
+                id: road.id,
+                direction: road.direction,
+                points: {
+                  leftFarLeft: this.toPixels(this._roundCoordinates(road.points.leftFarLeft)),
+                  leftFarRight: this.toPixels(this._roundCoordinates(road.points.leftFarRight)),
+                  leftNearLeft: this.toPixels(this._roundCoordinates(road.points.leftNearLeft)),
+                  leftNearRight: this.toPixels(this._roundCoordinates(road.points.leftNearRight)),
+                  rightFarLeft: this.toPixels(this._roundCoordinates(road.points.rightFarLeft)),
+                  rightFarRight: this.toPixels(this._roundCoordinates(road.points.rightFarRight)),
+                  rightNearLeft: this.toPixels(this._roundCoordinates(road.points.rightNearLeft)),
+                  rightNearRight: this.toPixels(this._roundCoordinates(road.points.rightNearRight)),
+                },
+              })),
+              lanes: this.lanes.map((lane) => ({
+                ...lane,
+                centerLine: {
+                  start: this.toPixels(this._roundCoordinates(lane.centerLine.start)),
+                  end: this.toPixels(this._roundCoordinates(lane.centerLine.end)),
+                },
+                boundaries: {
+                  left: {
+                    start: this.toPixels(this._roundCoordinates(lane.boundaries.left.start)),
+                    end: this.toPixels(this._roundCoordinates(lane.boundaries.left.end)),
+                  },
+                  right: {
+                    start: this.toPixels(this._roundCoordinates(lane.boundaries.right.start)),
+                    end: this.toPixels(this._roundCoordinates(lane.boundaries.right.end)),
+                  },
+                },
+              })),
+              crosswalks: this.crosswalks.map((crosswalk) => ({
+                ...crosswalk,
+                vertices: crosswalk.vertices.map((vertex) =>
+                  this.toPixels(this._roundCoordinates(vertex)),
+                ),
+              })),
+              stopLines: this.stopLines.map((stopLine) => ({
+                ...stopLine,
+                line: {
+                  start: this.toPixels(this._roundCoordinates(stopLine.line.start)),
+                  end: this.toPixels(this._roundCoordinates(stopLine.line.end)),
+                },
+              })),
+            },
           }
         }
 
@@ -558,6 +643,48 @@
             x: Math.round(point.x * 100) / 100,
             y: Math.round(point.y * 100) / 100,
           }
+        }
+
+        // 单位转换：米转像素
+        toPixels(pointInMeters) {
+          if (
+            !pointInMeters ||
+            typeof pointInMeters.x !== 'number' ||
+            typeof pointInMeters.y !== 'number'
+          ) {
+            console.warn('Invalid point passed to toPixels:', pointInMeters)
+            return { x: 0, y: 0 }
+          }
+          return {
+            x: Math.round(pointInMeters.x * this.config.pixelScale),
+            y: Math.round(pointInMeters.y * this.config.pixelScale),
+          }
+        }
+
+        // 单位转换：像素转米
+        toMeters(pointInPixels) {
+          if (
+            !pointInPixels ||
+            typeof pointInPixels.x !== 'number' ||
+            typeof pointInPixels.y !== 'number'
+          ) {
+            console.warn('Invalid point passed to toMETERS:', pointInPixels)
+            return { x: 0, y: 0 }
+          }
+          return {
+            x: pointInPixels.x / this.config.pixelScale,
+            y: pointInPixels.y / this.config.pixelScale,
+          }
+        }
+
+        // 获取当前像素比例
+        getPixelScale() {
+          return this.config.pixelScale
+        }
+
+        // 设置像素比例
+        setPixelScale(scale) {
+          this.config.pixelScale = scale
         }
 
         // 绘制调试视图
@@ -597,11 +724,14 @@
           // 绘制栅格
           this._drawGrid(ctx, maxRange, scale)
 
+          // 使用几何数据（米单位）进行绘制，因为都是相对坐标
+          const geometryData = data.geometry || data // 兼容新旧数据结构
+
           // 绘制车道矩形
-          this._drawLaneRectangles(ctx, data, scale, laneWidth)
+          this._drawLaneRectangles(ctx, geometryData, scale, laneWidth)
 
           // 绘制点位（根据控制面板设置）
-          this._drawPoints(ctx, data, scale)
+          this._drawPoints(ctx, geometryData, scale)
 
           ctx.restore()
         }
@@ -616,8 +746,11 @@
           // 获取分割线宽度参数
           const dividerWidth = parseFloat(document.getElementById('dividerWidth').value)
 
+          // 确保数据结构的兼容性
+          const roads = data.roads || []
+
           // 为每条道路绘制车道矩形
-          data.roads.forEach((road, roadIndex) => {
+          roads.forEach((road, roadIndex) => {
             const direction = road.direction || `方向${roadIndex}`
 
             // 计算道路方向向量和垂直向量
@@ -750,10 +883,16 @@
           const showStopLinePoints = document.getElementById('showStopLinePoints').checked
           const showCoordinates = document.getElementById('showCoordinates').checked
 
+          // 确保数据结构兼容性
+          const center = data.center || { x: 0, y: 0 }
+          const roads = data.roads || []
+          const crosswalks = data.crosswalks || []
+          const stopLines = data.stopLines || []
+
           // 绘制路口中心点
           if (showCenter) {
             ctx.beginPath()
-            ctx.arc(data.center.x * scale, data.center.y * scale, 8, 0, Math.PI * 2)
+            ctx.arc(center.x * scale, center.y * scale, 8, 0, Math.PI * 2)
             ctx.fillStyle = '#e74c3c'
             ctx.fill()
             ctx.strokeStyle = '#c0392b'
@@ -765,9 +904,9 @@
               ctx.font = '12px Arial'
               ctx.textAlign = 'center'
               ctx.fillText(
-                `中心 (${data.center.x}, ${data.center.y})`,
-                data.center.x * scale,
-                data.center.y * scale - 15,
+                `中心 (${center.x}, ${center.y})`,
+                center.x * scale,
+                center.y * scale - 15,
               )
             }
           }
@@ -777,7 +916,7 @@
             const showLeftPoints = document.getElementById('showLeftPoints').checked
             const showRightPoints = document.getElementById('showRightPoints').checked
 
-            data.roads.forEach((road, index) => {
+            roads.forEach((road, index) => {
               const direction = road.direction || `方向${index}`
 
               // 绘制左侧车道4个点位（离开路口：都是直行）
@@ -864,7 +1003,7 @@
 
           // 绘制人行横道顶点
           if (showCrosswalkPoints) {
-            data.crosswalks.forEach((crosswalk, index) => {
+            crosswalks.forEach((crosswalk, index) => {
               crosswalk.vertices.forEach((vertex, vertexIndex) => {
                 ctx.beginPath()
                 ctx.arc(vertex.x * scale, vertex.y * scale, 3, 0, Math.PI * 2)
@@ -892,7 +1031,7 @@
 
           // 绘制停止线端点
           if (showStopLinePoints) {
-            data.stopLines.forEach((stopLine, index) => {
+            stopLines.forEach((stopLine, index) => {
               // 停止线起点
               ctx.beginPath()
               ctx.arc(
@@ -1013,20 +1152,41 @@
         const laneWidth = parseFloat(document.getElementById('laneWidth').value)
         const roadLength = parseFloat(document.getElementById('roadLength').value)
         const intersectionRadius = parseFloat(document.getElementById('intersectionRadius').value)
+        const pixelScale = parseFloat(document.getElementById('pixelScale').value)
 
-        // 生成几何数据
+        // 生成几何数据（包含像素和米单位两种坐标）
         const result = intersectionGeometry.generate(
           roadCount,
           laneWidth,
           roadLength,
           intersectionRadius,
+          pixelScale, // 传入像素比例参数
         )
 
         // 显示生成的坐标数据
         document.getElementById('coordOutput').textContent = JSON.stringify(result, null, 2)
 
+        // 更新像素比例信息显示
+        updatePixelScaleInfo(result.metadata.pixelScale)
+
         // 绘制调试视图
         intersectionGeometry.drawDebugCanvas('debugCanvas', result)
+      }
+
+      // 更新像素比例信息显示
+      function updatePixelScaleInfo(pixelScale) {
+        const element = document.getElementById('pixelScaleInfo')
+        if (element) {
+          const laneWidth = parseFloat(document.getElementById('laneWidth').value)
+          const roadLength = parseFloat(document.getElementById('roadLength').value)
+
+          element.innerHTML = `
+            <strong>当前转换示例：</strong><br/>
+            车道宽度 ${laneWidth}米 = ${Math.round(laneWidth * pixelScale)}像素<br/>
+            道路长度 ${roadLength}米 = ${Math.round(roadLength * pixelScale)}像素<br/>
+            路口中心 (0, 0) → (0, 0 像素)
+          `
+        }
       }
 
       // 添加控制面板事件监听器
@@ -1042,25 +1202,23 @@
           'showCoordinates',
         ]
 
-        controlIds.forEach((id) => {
-          document.getElementById(id).addEventListener('change', function () {
-            // 重新绘制调试视图
-            const roadCount = parseInt(document.getElementById('roadCount').value)
-            const laneWidth = parseFloat(document.getElementById('laneWidth').value)
-            const roadLength = parseFloat(document.getElementById('roadLength').value)
-            const intersectionRadius = parseFloat(
-              document.getElementById('intersectionRadius').value,
-            )
+        // 添加参数变更监听器（包括像素比例）
+        const paramIds = [
+          'roadCount',
+          'laneWidth',
+          'roadLength',
+          'intersectionRadius',
+          'pixelScale',
+          'dividerWidth',
+        ].concat(controlIds)
 
-            const result = intersectionGeometry.generate(
-              roadCount,
-              laneWidth,
-              roadLength,
-              intersectionRadius,
-            )
-
-            intersectionGeometry.drawDebugCanvas('debugCanvas', result)
-          })
+        paramIds.forEach((id) => {
+          const element = document.getElementById(id)
+          if (element) {
+            element.addEventListener('change', function () {
+              calculateCoordinates() // 重新计算并刷新显示
+            })
+          }
         })
       }
 
