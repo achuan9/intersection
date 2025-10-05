@@ -17,6 +17,10 @@
           class="nav-menu"
           @select="handleTabSelect"
         >
+          <el-menu-item index="visualizer">
+            <el-icon><View /></el-icon>
+            <span>几何可视化</span>
+          </el-menu-item>
           <el-menu-item index="index">
             <el-icon><House /></el-icon>
             <span>首页</span>
@@ -65,13 +69,15 @@ import {
   House, 
   EditPen, 
   Cpu, 
-  Monitor 
+  Monitor,
+  View
 } from '@element-plus/icons-vue'
 import GeometryCanvas from './components/GeometryCanvas.vue'
 import AlgorithmDemo from './components/AlgorithmDemo.vue'
 import RenderingDemo from './components/RenderingDemo.vue'
+import IntersectionVisualizer from './components/IntersectionVisualizer.vue'
 
-const activeTab = ref('index')
+const activeTab = ref('visualizer')
 
 
 const currentComponent = computed(() => {
@@ -84,6 +90,8 @@ const currentComponent = computed(() => {
       return AlgorithmDemo
     case 'rendering':
       return RenderingDemo
+    case 'visualizer':
+      return IntersectionVisualizer
     default:
       return defineAsyncComponent(() => import('./views/Index.vue'))
   }
