@@ -1,0 +1,51 @@
+export interface PointGeometryParams {
+  x: number
+  y: number
+}
+
+export class PointGeometry {
+  x: number
+  y: number
+
+  constructor(params: PointGeometryParams) {
+    this.x = params.x
+    this.y = params.y
+  }
+
+  static from(point: PointGeometryParams) {
+    return new PointGeometry(point)
+  }
+  /**
+   * 计算两点之间的距离
+   */
+  distanceTo(point: PointGeometryParams) {
+    return Math.sqrt((this.x - point.x) ** 2 + (this.y - point.y) ** 2)
+  }
+
+  /**
+   * 计算两点之间的角度
+   */
+  angleTo(point: PointGeometryParams) {
+    return Math.atan2(point.y - this.y, point.x - this.x)
+  }
+
+  /**
+   * 通过角度和距离计算目标点
+   */
+  getTargetPoint(angle: number, distance: number) {
+    return new PointGeometry({
+      x: this.x + Math.cos(angle) * distance,
+      y: this.y + Math.sin(angle) * distance,
+    })
+  }
+
+  /**
+   * 计算两点之间的中间点
+   */
+  getMiddlePoint(point: PointGeometryParams) {
+    return new PointGeometry({
+      x: (this.x + point.x) / 2,
+      y: (this.y + point.y) / 2,
+    })
+  }
+}

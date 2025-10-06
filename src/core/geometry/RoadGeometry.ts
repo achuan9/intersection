@@ -1,0 +1,64 @@
+/**
+ * 道路几何类
+ *
+ * 继承BaseGeometry，实现道路特有的计算逻辑
+ */
+import { PointGeometry } from './PointGeometry'
+import { LaneGroupGeometry, LaneGroupGeometryParams } from './LaneGroupGeometry'
+import { BoundaryGeometry } from './BoundaryGeometry'
+
+/** 道路构造参数, 会通过 IntersectionGeometry 调用生成实例 */
+export interface RoadGeometryParams {
+  id: string
+  angle: number
+  length: number
+  startPoint: PointGeometry
+  entrance: Omit<LaneGroupGeometryParams, 'angle' | 'type' | 'length' | 'startPoint'>
+  exit: Omit<LaneGroupGeometryParams, 'angle' | 'type' | 'length' | 'startPoint'>
+  groupDividerWidth: number
+}
+
+export class RoadGeometry {
+  public readonly id: string
+  public readonly angle: number
+  public readonly width: number
+  public readonly length: number
+  public readonly entrance: LaneGroupGeometry
+  public readonly exit: LaneGroupGeometry
+  public readonly dividerBoundary: BoundaryGeometry
+  public readonly boundary: BoundaryGeometry
+  constructor(params: RoadGeometryParams) {
+    this.id = params.id
+    this.angle = params.angle
+    this.length = params.length
+
+    this.dividerBoundary = new BoundaryGeometry({
+      startPoint: params.startPoint,
+      angle: this.angle,
+      width: params.groupDividerWidth,
+      length: params.length,
+    })
+
+    this.entrance = new LaneGroupGeometry({
+      ...params.entrance,
+      angle: this.angle,
+      type: 'entrance',
+      length: params.length,
+      startPoint: this.dividerBoundary.bottomLeft,
+    })
+    this.exit = new LaneGroupGeometry({
+      ...params.exit,
+      angle: this.angle,
+      type: 'exit',
+      length: params.length,
+      startPoint: this.dividerBoundary.bottomRight,
+    })
+    this.width = this.entrance.width + this.exit.width + this.dividerBoundary.width
+    this.boundary = new BoundaryGeometry({
+      startPoint: params.startPoint,
+      angle: this.angle,
+      width: this.width,
+      length: params.length,
+    })
+  }
+}
