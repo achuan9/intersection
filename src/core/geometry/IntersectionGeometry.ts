@@ -15,13 +15,11 @@ export interface IntersectionGeometryParams {
   centerRadius: number
   /** 道路配置数组, 不包含 startPoint */
   roads: Omit<RoadGeometryParams, 'startPoint'>[]
-  /** 缩放因子 */
-  scale: number
 }
 export class IntersectionGeometry {
   // 路口属性
-  public readonly center: PointGeometry
-  public readonly centerRadius: number
+  public center: PointGeometry
+  public centerRadius: number
   public readonly roads: RoadGeometry[]
 
   constructor(params: IntersectionGeometryParams) {
@@ -45,6 +43,32 @@ export class IntersectionGeometry {
     return new PointGeometry({
       x: this.center.x + Math.cos(angle) * this.centerRadius,
       y: this.center.y + Math.sin(angle) * this.centerRadius,
+    })
+  }
+
+  /**
+   * 将所有的坐标单位转换为像素
+   * @param scale 转换比例
+   */
+  convertToPixels(scale: number) {
+    this.center.convertToPixels(scale)
+    console.log(scale, this.centerRadius)
+
+    this.centerRadius = this.centerRadius * scale
+    this.roads.forEach((road) => {
+      road.convertToPixels(scale)
+    })
+  }
+
+  /**
+   * 将所有的坐标单位转换为米
+   * @param scale 转换比例
+   */
+  convertToMeters(scale: number) {
+    this.center.convertToMeters(scale)
+    this.centerRadius = this.centerRadius / scale
+    this.roads.forEach((road) => {
+      road.convertToMeters(scale)
     })
   }
 }

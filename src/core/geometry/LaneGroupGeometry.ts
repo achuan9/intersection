@@ -18,10 +18,10 @@ export class LaneGroupGeometry {
   public readonly id: string
   public readonly type: 'entrance' | 'exit'
   public readonly angle: number
-  public readonly length: number
-  public readonly width: number
+  public length: number
+  public width: number
   public readonly lanes: LaneGeometry[]
-  public readonly boundary: BoundaryGeometry
+  public boundary: BoundaryGeometry
 
   constructor(params: LaneGroupGeometryParams) {
     this.id = params.id
@@ -53,6 +53,32 @@ export class LaneGroupGeometry {
       angle: params.angle,
       width,
       length: params.length,
+    })
+  }
+
+  /**
+   * 将所有的坐标单位转换为像素
+   * @param scale 转换比例
+   */
+  convertToPixels(scale: number) {
+    this.width = this.width * scale
+    this.length = this.length * scale
+    this.boundary.convertToPixels(scale)
+    this.lanes.forEach((lane) => {
+      lane.convertToPixels(scale)
+    })
+  }
+
+  /**
+   * 将所有的坐标单位转换为米
+   * @param scale 转换比例
+   */
+  convertToMeters(scale: number) {
+    this.width = this.width / scale
+    this.length = this.length / scale
+    this.boundary.convertToMeters(scale)
+    this.lanes.forEach((lane) => {
+      lane.convertToMeters(scale)
     })
   }
 }

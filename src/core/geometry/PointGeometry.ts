@@ -15,6 +15,24 @@ export class PointGeometry {
   static from(point: PointGeometryParams) {
     return new PointGeometry(point)
   }
+
+  /**
+   * 将所有的坐标单位转换为像素
+   * @param scale 转换比例
+   */
+  convertToPixels(scale: number) {
+    this.x = this.x * scale
+    this.y = this.y * scale
+  }
+
+  /**
+   * 将所有的坐标单位转换为米
+   * @param scale 转换比例
+   */
+  convertToMeters(scale: number) {
+    this.x = this.x / scale
+    this.y = this.y / scale
+  }
   /**
    * 计算两点之间的距离
    */

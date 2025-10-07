@@ -21,8 +21,8 @@ export interface RoadGeometryParams {
 export class RoadGeometry {
   public readonly id: string
   public readonly angle: number
-  public readonly width: number
-  public readonly length: number
+  public width: number
+  public length: number
   public readonly entrance: LaneGroupGeometry
   public readonly exit: LaneGroupGeometry
   public readonly dividerBoundary: BoundaryGeometry
@@ -60,5 +60,31 @@ export class RoadGeometry {
       width: this.width,
       length: params.length,
     })
+  }
+
+  /**
+   * 将所有的坐标单位转换为像素
+   * @param scale 转换比例
+   */
+  convertToPixels(scale: number) {
+    this.width = this.width * scale
+    this.length = this.length * scale
+    this.entrance.convertToPixels(scale)
+    this.exit.convertToPixels(scale)
+    this.dividerBoundary.convertToPixels(scale)
+    this.boundary.convertToPixels(scale)
+  }
+
+  /**
+   * 将所有的坐标单位转换为米
+   * @param scale 转换比例
+   */
+  convertToMeters(scale: number) {
+    this.width = this.width / scale
+    this.length = this.length / scale
+    this.entrance.convertToMeters(scale)
+    this.exit.convertToMeters(scale)
+    this.dividerBoundary.convertToMeters(scale)
+    this.boundary.convertToMeters(scale)
   }
 }

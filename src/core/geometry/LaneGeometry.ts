@@ -17,10 +17,10 @@ export interface LaneGeometryParams {
 export class LaneGeometry {
   public readonly id: string
   public readonly index: number
-  public readonly width: number
-  public readonly length: number
-  public readonly dividerBoundary: BoundaryGeometry
-  public readonly boundary: BoundaryGeometry
+  public width: number
+  public length: number
+  public dividerBoundary: BoundaryGeometry
+  public boundary: BoundaryGeometry
   public readonly angle: number
 
   constructor(params: LaneGeometryParams) {
@@ -41,5 +41,27 @@ export class LaneGeometry {
       length: params.length,
       startPoint: this.boundary.bottomRight,
     })
+  }
+
+  /**
+   * 将所有的坐标单位转换为像素
+   * @param scale 转换比例
+   */
+  convertToPixels(scale: number) {
+    this.width = this.width * scale
+    this.length = this.length * scale
+    this.dividerBoundary.convertToPixels(scale)
+    this.boundary.convertToPixels(scale)
+  }
+
+  /**
+   * 将所有的坐标单位转换为米
+   * @param scale 转换比例
+   */
+  convertToMeters(scale: number) {
+    this.width = this.width / scale
+    this.length = this.length / scale
+    this.dividerBoundary.convertToMeters(scale)
+    this.boundary.convertToMeters(scale)
   }
 }

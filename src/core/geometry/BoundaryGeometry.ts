@@ -13,8 +13,8 @@ export interface BoundaryGeometryParams {
   length: number
 }
 export class BoundaryGeometry {
-  public points: PointGeometry[]
-  public angle: number
+  public readonly points: PointGeometry[]
+  public readonly angle: number
   public width: number
   public length: number
 
@@ -45,6 +45,7 @@ export class BoundaryGeometry {
     this.length = length
     this.angle = angle
   }
+
   get topLeft(): PointGeometry {
     return this.points[0]
   }
@@ -54,8 +55,29 @@ export class BoundaryGeometry {
   get bottomRight(): PointGeometry {
     return this.points[2]
   }
+
   get bottomLeft(): PointGeometry {
     return this.points[3]
+  }
+
+  /**
+   * 将所有的坐标单位转换为像素
+   * @param scale 转换比例
+   */
+  convertToPixels(scale: number) {
+    this.width = this.width * scale
+    this.length = this.length * scale
+    this.points.map((point) => point.convertToPixels(scale))
+  }
+
+  /**
+   * 将所有的坐标单位转换为米
+   * @param scale 转换比例
+   */
+  convertToMeters(scale: number) {
+    this.width = this.width / scale
+    this.length = this.length / scale
+    this.points.map((point) => point.convertToMeters(scale))
   }
   /**
    * 获取中心点

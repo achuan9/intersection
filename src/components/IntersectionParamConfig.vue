@@ -8,10 +8,7 @@
           <el-input v-model="params.center.y" />
         </el-form-item>
         <el-form-item label="路口半径">
-          <el-slider v-model="params.centerRadius" :min="50" :max="1000" :step="5" />
-        </el-form-item>
-        <el-form-item label="缩放因子">
-          <el-slider v-model="params.scale" :min="1" :max="100" :step="1" />
+          <el-slider v-model="params.centerRadius" :min="0" :max="1000" :step="5" />
         </el-form-item>
       </el-form>
     </el-card>
@@ -19,10 +16,9 @@
 </template>
 
 <script setup lang="ts">
-import { IntersectionGeometryParams } from '../core/geometry'
+import { IntersectionModel } from '../core/renderer'
 
-const params = defineModel<IntersectionGeometryParams>('modelValue', { required: true })
+const params = defineModel<IntersectionModel>('modelValue', { required: true })
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>
