@@ -78,24 +78,24 @@ export abstract class BaseRenderer {
       },
       road: {
         dividerBoundary: {
-          fill: 'rgba(255, 255, 255, 0.5)',
-          stroke: '#000000',
+          fill: 'yellow',
+          stroke: '#0f0f0f',
           strokeWidth: 1,
         },
         boundary: {
-          fill: 'rgba(255, 255, 255, 0.5)',
-          stroke: '#000000',
+          fill: 'rgba(255, 255, 255, 1)',
+          stroke: '#0f0f0f',
           strokeWidth: 1,
         },
         entrance: {
           lane: {
             boundary: {
-              fill: 'rgba(255, 255, 255, 0.5)',
+              fill: 'rgba(255, 255, 255, 0)',
               stroke: '#000000',
               strokeWidth: 1,
             },
             dividerBoundary: {
-              fill: 'rgba(255, 255, 255, 0.5)',
+              fill: 'rgba(255, 0, 255, 1)',
               stroke: '#000000',
               strokeWidth: 1,
             },
@@ -178,14 +178,14 @@ export abstract class BaseRenderer {
    * 渲染道路
    */
   protected renderRoad(road: RoadGeometry) {
+    this.renderRoadBoundary(road.boundary, this.styles.road.boundary)
+    this.renderRoadDivider(road.dividerBoundary, this.styles.road.dividerBoundary)
     road.entrance.lanes.forEach((lane) => {
       this.renderEntranceLane(lane, this.styles.road.entrance.lane)
     })
     road.exit.lanes.forEach((lane) => {
       this.renderExitLane(lane, this.styles.road.exit.lane)
     })
-    this.renderRoadDivider(road.dividerBoundary, this.styles.road.dividerBoundary)
-    this.renderRoadBoundary(road.boundary, this.styles.road.boundary)
   }
   /**
    * 渲染路口中心

@@ -21,6 +21,7 @@ export class SVGRenderer extends BaseRenderer {
     this.svgStrArr.push(`<g transform="translate(${config.width / 2}, ${config.height / 2})">`)
     // 构造函数完成后，执行渲染
     this.doRender(this.intersectionGeometry)
+    console.log(this.intersectionGeometry)
   }
 
   get svgStr(): string {
@@ -51,8 +52,9 @@ export class SVGRenderer extends BaseRenderer {
   ) {
     const d = this.pointsToPathData(dividerBoundary.points)
     this.svgStrArr.push(
-      `<path d="${d}" fill="${styles.fill}" stroke="${styles.stroke}" stroke-width="${styles.strokeWidth}" />`
+      `<path class="road-divider" d="${d}" fill="${styles.fill}" stroke="${styles.stroke}" stroke-width="${styles.strokeWidth}" />`
     )
+    // this.renderDebugPoints(dividerBoundary.points)
   }
   protected renderRoadBoundary(
     boundary: BoundaryGeometry,
@@ -60,9 +62,11 @@ export class SVGRenderer extends BaseRenderer {
   ): void {
     const d = this.pointsToPathData(boundary.points)
     this.svgStrArr.push(
-      `<path d="${d}" fill="${styles.fill}" stroke="${styles.stroke}" stroke-width="${styles.strokeWidth}" />`
+      // `<rect x="${boundary.left.x}" y="${boundary.left.y}" width="${boundary.length}" height="${boundary.width}" fill="${styles.fill}" style="transform: rotate(${boundary.angle}rad);transform-origin: top left;" />`
+      `<path class="road-boundary" d="${d}" fill="${styles.fill}" stroke="${styles.stroke}" stroke-width="${styles.strokeWidth}" />`
     )
-    console.warn('Method not implemented.')
+    // this.svgStrArr.push(`</g>`)
+    this.renderDebugPoints(boundary.points)
   }
   protected renderEntranceLane(
     lane: LaneGeometry,
@@ -70,7 +74,7 @@ export class SVGRenderer extends BaseRenderer {
   ): void {
     const d = this.pointsToPathData(lane.boundary.points)
     this.svgStrArr.push(
-      `<path d="${d}" fill="${styles.boundary.fill}" stroke="${styles.boundary.stroke}" stroke-width="${styles.boundary.strokeWidth}" />`
+      `<path class="entrance-lane" id="entrance-lane-${lane.id}" d="${d}" fill="${styles.boundary.fill}" stroke="${styles.boundary.stroke}" stroke-width="${styles.boundary.strokeWidth}" />`
     )
   }
   protected renderExitLane(
@@ -79,7 +83,26 @@ export class SVGRenderer extends BaseRenderer {
   ): void {
     const d = this.pointsToPathData(lane.boundary.points)
     this.svgStrArr.push(
-      `<path d="${d}" fill="${styles.boundary.fill}" stroke="${styles.boundary.stroke}" stroke-width="${styles.boundary.strokeWidth}" />`
+      `<path class="exit-lane" id="exit-lane-${lane.id}" d="${d}" fill="${styles.boundary.fill}" stroke="${styles.boundary.stroke}" stroke-width="${styles.boundary.strokeWidth}" />`
     )
+  }
+
+  /**
+   * 绘制四个点位（用于调试）
+   */
+  protected renderDebugPoints(points: PointGeometry[]) {
+    const minX = -this.width / 2
+    const minY = -this.height / 2
+
+    points.forEach((point, index) => {
+      const offsetX = point.x - 10 < minX ? 10 : -10
+      const offsetY = point.y - 10 < minY ? 10 : -10
+      this.svgStrArr.push(
+        `<circle cx="${point.x}" cy="${point.y}" r="5" fill="red" stroke="red" stroke-width="1" />`,
+        `<text x="${point.x + offsetX}" y="${
+          point.y + offsetY
+        }" text-anchor="middle" dominant-baseline="middle" fill="#000000" font-size="20">${index}</text>`
+      )
+    })
   }
 }

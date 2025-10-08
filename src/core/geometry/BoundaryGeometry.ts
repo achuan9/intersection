@@ -4,10 +4,13 @@
  * 定义计算端点的抽象方法，提供通用的几何计算功能
  */
 
-import { PointGeometry, PointGeometryParams } from './PointGeometry.js'
+import { PointGeometry } from './PointGeometry.js'
 
 export interface BoundaryGeometryParams {
-  startPoint: PointGeometryParams
+  /**
+   * 起点:左下角（正北为例）
+   */
+  startPoint: PointGeometry
   angle: number
   width: number
   length: number
@@ -20,43 +23,42 @@ export class BoundaryGeometry {
 
   /**
    * 计算几何对象的边界点
+   * FIXME: startPoint作为范围的哪个端点？目前是底部中心？
    * 统一的边界计算方法：起点 + 角度 + 宽度 + 长度 = 四个端点
-   * 返回顺序：左上、右上、右下、左下
+   * 返回顺序（以正北为例）：左、上、右、下
    */
   constructor(params: BoundaryGeometryParams) {
     const { startPoint, angle, width, length } = params
-    const halfWidth = width / 2
-    // 计算终点坐标
-    const endPoint: PointGeometryParams = {
-      x: startPoint.x + Math.cos(angle) * length,
-      y: startPoint.y + Math.sin(angle) * length,
-    }
-    // 计算垂直向量（法向量）
-    const perpX = -Math.sin(angle) * halfWidth
-    const perpY = Math.cos(angle) * halfWidth
-
-    this.points = [
-      new PointGeometry({ x: startPoint.x + perpX, y: startPoint.y + perpY }), // topLeft
-      new PointGeometry({ x: startPoint.x - perpX, y: startPoint.y - perpY }), // topRight
-      new PointGeometry({ x: endPoint.x - perpX, y: endPoint.y - perpY }), // bottomRight
-      new PointGeometry({ x: endPoint.x + perpX, y: endPoint.y + perpY }), // bottomLeft
-    ]
+    this.points = BoundaryGeometry.calculatePoints(startPoint, angle, width, length)
     this.width = width
     this.length = length
     this.angle = angle
   }
 
-  get topLeft(): PointGeometry {
+  /**
+   * 通过起点（以正北为例，矩形左下角）、角度、宽度、长度计算矩形边界点
+   * 返回顺序：左、上、右、下
+   */
+  static calculatePoints(startPoint: PointGeometry, angle: number, width: number, length: number) {
+    const point2 = startPoint.getTargetPoint(angle, length)
+    const perpAngle = angle + Math.PI / 2
+    const perpPoint = point2.getTargetPoint(perpAngle, width)
+    const perpPoint2 = startPoint.getTargetPoint(perpAngle, width)
+    //
+    return [startPoint, point2, perpPoint, perpPoint2] // 左、上、右、下
+  }
+
+  get left(): PointGeometry {
     return this.points[0]
   }
-  get topRight(): PointGeometry {
+  get top(): PointGeometry {
     return this.points[1]
   }
-  get bottomRight(): PointGeometry {
+  get right(): PointGeometry {
     return this.points[2]
   }
 
-  get bottomLeft(): PointGeometry {
+  get bottom(): PointGeometry {
     return this.points[3]
   }
 

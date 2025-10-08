@@ -25,24 +25,15 @@ export class IntersectionGeometry {
   constructor(params: IntersectionGeometryParams) {
     this.center = new PointGeometry(params.center)
     this.centerRadius = params.centerRadius
+
     this.roads = params.roads.map((road) => {
       const angle = road.angle * (Math.PI / 180)
-      const startPoint = this.calculateRoadStartPoint(angle)
+      const bottomMiddlePoint = this.center.getTargetPoint(angle, this.centerRadius)
       return new RoadGeometry({
         ...road,
         angle,
-        startPoint,
+        bottomMiddlePoint,
       })
-    })
-  }
-
-  /**
-   * 计算道路起点坐标
-   */
-  private calculateRoadStartPoint(angle: number): PointGeometry {
-    return new PointGeometry({
-      x: this.center.x + Math.cos(angle) * this.centerRadius,
-      y: this.center.y + Math.sin(angle) * this.centerRadius,
     })
   }
 
@@ -52,8 +43,6 @@ export class IntersectionGeometry {
    */
   convertToPixels(scale: number) {
     this.center.convertToPixels(scale)
-    console.log(scale, this.centerRadius)
-
     this.centerRadius = this.centerRadius * scale
     this.roads.forEach((road) => {
       road.convertToPixels(scale)

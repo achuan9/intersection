@@ -39,7 +39,7 @@ export class LaneGeometry {
       width: params.dividerWidth,
       angle: params.angle,
       length: params.length,
-      startPoint: this.boundary.bottomRight,
+      startPoint: this.boundary.bottom,
     })
   }
 

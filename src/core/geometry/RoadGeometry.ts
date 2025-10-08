@@ -12,7 +12,7 @@ export interface RoadGeometryParams {
   id: string
   angle: number
   length: number
-  startPoint: PointGeometry
+  bottomMiddlePoint: PointGeometry
   entrance: Omit<LaneGroupGeometryParams, 'angle' | 'type' | 'length' | 'startPoint'>
   exit: Omit<LaneGroupGeometryParams, 'angle' | 'type' | 'length' | 'startPoint'>
   groupDividerWidth: number
@@ -33,7 +33,10 @@ export class RoadGeometry {
     this.length = params.length
 
     this.dividerBoundary = new BoundaryGeometry({
-      startPoint: params.startPoint,
+      startPoint: params.bottomMiddlePoint.getTargetPoint(
+        this.angle + Math.PI / 2,
+        -params.groupDividerWidth / 2
+      ),
       angle: this.angle,
       width: params.groupDividerWidth,
       length: params.length,
@@ -44,18 +47,21 @@ export class RoadGeometry {
       angle: this.angle,
       type: 'entrance',
       length: params.length,
-      startPoint: this.dividerBoundary.bottomLeft,
+      startPoint: this.dividerBoundary.left,
     })
     this.exit = new LaneGroupGeometry({
       ...params.exit,
       angle: this.angle,
       type: 'exit',
       length: params.length,
-      startPoint: this.dividerBoundary.bottomRight,
+      startPoint: this.dividerBoundary.bottom,
     })
     this.width = this.entrance.width + this.exit.width + this.dividerBoundary.width
     this.boundary = new BoundaryGeometry({
-      startPoint: params.startPoint,
+      startPoint: params.bottomMiddlePoint.getTargetPoint(
+        this.angle + Math.PI / 2,
+        -this.width / 2
+      ),
       angle: this.angle,
       width: this.width,
       length: params.length,

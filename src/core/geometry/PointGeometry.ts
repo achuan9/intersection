@@ -17,6 +17,19 @@ export class PointGeometry {
   }
 
   /**
+   * 将x或者y增加一个值, 返回新的点
+   */
+  add({ x, y }: { x?: number; y?: number }) {
+    return new PointGeometry({ x: this.x + (x ?? 0), y: this.y + (y ?? 0) })
+  }
+  /**
+   * 将x或者y减少一个值, 返回新的点
+   */
+  subtract({ x, y }: { x?: number; y?: number }) {
+    return new PointGeometry({ x: this.x - (x ?? 0), y: this.y - (y ?? 0) })
+  }
+
+  /**
    * 将所有的坐标单位转换为像素
    * @param scale 转换比例
    */
