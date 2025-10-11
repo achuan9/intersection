@@ -13,8 +13,8 @@ export interface IntersectionGeometryParams {
   center: PointGeometryParams
   /** 路口中心区域半径（路口岛的半径） */
   centerRadius: number
-  /** 道路配置数组, 不包含 startPoint */
-  roads: Omit<RoadGeometryParams, 'startPoint'>[]
+  /** 道路配置数组, 不包含bottomMiddlePoint */
+  roads: Omit<RoadGeometryParams, 'bottomMiddlePoint'>[]
 }
 export class IntersectionGeometry {
   // 路口属性
@@ -27,11 +27,9 @@ export class IntersectionGeometry {
     this.centerRadius = params.centerRadius
 
     this.roads = params.roads.map((road) => {
-      const angle = road.angle * (Math.PI / 180)
-      const bottomMiddlePoint = this.center.getTargetPoint(angle, this.centerRadius)
+      const bottomMiddlePoint = this.center.getTargetPoint(road.angle, this.centerRadius)
       return new RoadGeometry({
         ...road,
-        angle,
         bottomMiddlePoint,
       })
     })

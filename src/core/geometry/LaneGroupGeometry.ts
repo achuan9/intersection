@@ -31,13 +31,14 @@ export class LaneGroupGeometry {
     const lanes: LaneGeometry[] = []
     let width = 0
     params.lanes.forEach((lane, index) => {
+      const startPoint = index === 0 ? params.startPoint : lanes[index - 1].boundary.bottom
       lanes.push(
         new LaneGeometry({
           ...lane,
           index,
           length: params.length,
           angle: params.angle,
-          startPoint: params.startPoint,
+          startPoint,
         })
       )
       width += lane.width + lane.dividerWidth

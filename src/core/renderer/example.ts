@@ -2,18 +2,23 @@ import { IntersectionModel } from './IntersectionModel'
 
 export const exampleIntersectionModel: IntersectionModel = {
   center: { x: 0, y: 0 }, // 路口中心点在原点
-  centerRadius: 10,
+  centerRadius: 12,
   roads: [
     {
       id: 'road-0',
       angle: 0,
       length: 40,
-      groupDividerWidth: 0.4,
+      groupDividerWidth: 0.6,
       entrance: {
         id: 'road-0-entrance',
         lanes: [
           {
             id: 'road-0-entrance-0',
+            width: 3.5,
+            dividerWidth: 0.2,
+          },
+          {
+            id: 'road-0-entrance-1',
             width: 3.5,
             dividerWidth: 0.2,
           },
@@ -120,6 +125,11 @@ export const exampleIntersectionModel: IntersectionModel = {
             width: 3.5,
             dividerWidth: 0.2,
           },
+          {
+            id: 'road-3-entrance-1',
+            width: 3.5,
+            dividerWidth: 0.2,
+          },
         ],
       },
       exit: {
@@ -127,6 +137,11 @@ export const exampleIntersectionModel: IntersectionModel = {
         lanes: [
           {
             id: 'road-3-exit-0',
+            width: 3.5,
+            dividerWidth: 0.2,
+          },
+          {
+            id: 'road-3-exit-1',
             width: 3.5,
             dividerWidth: 0.2,
           },

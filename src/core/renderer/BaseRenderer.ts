@@ -17,7 +17,7 @@ export interface RendererStyle {
   strokeWidth: number
 }
 export interface IntersectionStyles {
-  center: RendererStyle
+  outline: RendererStyle
   road: {
     dividerBoundary: RendererStyle
     boundary: RendererStyle
@@ -71,47 +71,47 @@ export abstract class BaseRenderer {
    */
   protected mergeDefaultStyles(styles?: Partial<IntersectionStyles>): IntersectionStyles {
     const defaultStyles: IntersectionStyles = {
-      center: {
-        fill: 'rgba(255, 255, 255, 0.5)',
+      outline: {
+        fill: 'rgba(255, 255, 255, 0.7)',
         stroke: '#000000',
         strokeWidth: 1,
       },
       road: {
         dividerBoundary: {
-          fill: 'yellow',
+          fill: '#E6A23C',
           stroke: '#0f0f0f',
-          strokeWidth: 1,
+          strokeWidth: 0,
         },
         boundary: {
           fill: 'rgba(255, 255, 255, 1)',
           stroke: '#0f0f0f',
-          strokeWidth: 1,
+          strokeWidth: 0,
         },
         entrance: {
           lane: {
             boundary: {
-              fill: 'rgba(255, 255, 255, 0)',
-              stroke: '#000000',
-              strokeWidth: 1,
+              fill: '#67C23A',
+              stroke: '',
+              strokeWidth: 0,
             },
             dividerBoundary: {
               fill: 'rgba(255, 0, 255, 1)',
-              stroke: '#000000',
-              strokeWidth: 1,
+              stroke: '',
+              strokeWidth: 0,
             },
           },
         },
         exit: {
           lane: {
             boundary: {
-              fill: 'rgba(255, 255, 255, 0.5)',
-              stroke: '#000000',
-              strokeWidth: 1,
+              fill: '#409EFF',
+              stroke: '',
+              strokeWidth: 0,
             },
             dividerBoundary: {
-              fill: 'rgba(255, 255, 255, 0.5)',
-              stroke: '#000000',
-              strokeWidth: 1,
+              fill: 'rgb(211, 211, 32)',
+              stroke: '',
+              strokeWidth: 0,
             },
           },
         },
@@ -168,31 +168,36 @@ export abstract class BaseRenderer {
    * 渲染路口几何
    */
   protected doRender(intersection: IntersectionGeometry) {
-    this.renderCenter(intersection, this.styles.center)
+    this.renderOutline(intersection, this.styles.outline)
     intersection.roads.forEach((road) => {
       this.renderRoad(road)
     })
   }
 
   /**
-   * 渲染道路
+   * 渲染每一条道路内的元素
    */
   protected renderRoad(road: RoadGeometry) {
-    this.renderRoadBoundary(road.boundary, this.styles.road.boundary)
     this.renderRoadDivider(road.dividerBoundary, this.styles.road.dividerBoundary)
-    road.entrance.lanes.forEach((lane) => {
+    road.entrance.lanes.forEach((lane, index, lanes) => {
       this.renderEntranceLane(lane, this.styles.road.entrance.lane)
+      if (lanes.length > 1 && index !== lanes.length - 1) {
+        this.renderEntranceLaneDivider(lane, this.styles.road.entrance.lane)
+      }
     })
-    road.exit.lanes.forEach((lane) => {
+    road.exit.lanes.forEach((lane, index, lanes) => {
       this.renderExitLane(lane, this.styles.road.exit.lane)
+      if (lanes.length > 1 && index !== lanes.length - 1) {
+        this.renderExitLaneDivider(lane, this.styles.road.exit.lane)
+      }
     })
   }
   /**
-   * 渲染路口中心
+   * 渲染路口轮廓
    */
-  protected abstract renderCenter(
+  protected abstract renderOutline(
     intersection: IntersectionGeometry,
-    styles: IntersectionStyles['center']
+    styles: IntersectionStyles['outline']
   ): void
 
   /**
@@ -201,14 +206,6 @@ export abstract class BaseRenderer {
   protected abstract renderRoadDivider(
     dividerBoundary: BoundaryGeometry,
     styles: IntersectionStyles['road']['dividerBoundary']
-  ): void
-
-  /**
-   * 渲染道路边界
-   */
-  protected abstract renderRoadBoundary(
-    boundary: BoundaryGeometry,
-    styles: IntersectionStyles['road']['boundary']
   ): void
 
   /**
@@ -222,6 +219,22 @@ export abstract class BaseRenderer {
    * 渲染出口车道
    */
   protected abstract renderExitLane(
+    lane: LaneGeometry,
+    styles: IntersectionStyles['road']['exit']['lane']
+  ): void
+
+  /**
+   * 渲染进口车道分隔带(非第一个和最后一个)
+   */
+  protected abstract renderEntranceLaneDivider(
+    lane: LaneGeometry,
+    styles: IntersectionStyles['road']['entrance']['lane']
+  ): void
+
+  /**
+   * 渲染出口车道分隔带(非第一个和最后一个)
+   */
+  protected abstract renderExitLaneDivider(
     lane: LaneGeometry,
     styles: IntersectionStyles['road']['exit']['lane']
   ): void

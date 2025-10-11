@@ -28,44 +28,64 @@ export class RoadGeometry {
   public readonly dividerBoundary: BoundaryGeometry
   public readonly boundary: BoundaryGeometry
   constructor(params: RoadGeometryParams) {
+    const { totalWidth, entranceWidth, dividerWidth } = this.calculateWidth(params)
     this.id = params.id
     this.angle = params.angle
     this.length = params.length
+    this.width = totalWidth
+
+    this.boundary = new BoundaryGeometry({
+      startPoint: params.bottomMiddlePoint.getTargetPoint(
+        params.angle + 90,
+        -entranceWidth - dividerWidth / 2
+      ),
+      angle: params.angle,
+      width: this.width,
+      length: params.length,
+    })
 
     this.dividerBoundary = new BoundaryGeometry({
-      startPoint: params.bottomMiddlePoint.getTargetPoint(
-        this.angle + Math.PI / 2,
-        -params.groupDividerWidth / 2
-      ),
-      angle: this.angle,
+      startPoint: params.bottomMiddlePoint.getTargetPoint(params.angle + 90, -dividerWidth / 2),
+      angle: params.angle,
       width: params.groupDividerWidth,
       length: params.length,
     })
 
     this.entrance = new LaneGroupGeometry({
       ...params.entrance,
-      angle: this.angle,
+      angle: params.angle,
       type: 'entrance',
       length: params.length,
-      startPoint: this.dividerBoundary.left,
+      startPoint: this.boundary.left,
     })
     this.exit = new LaneGroupGeometry({
       ...params.exit,
-      angle: this.angle,
+      angle: params.angle,
       type: 'exit',
       length: params.length,
       startPoint: this.dividerBoundary.bottom,
     })
-    this.width = this.entrance.width + this.exit.width + this.dividerBoundary.width
-    this.boundary = new BoundaryGeometry({
-      startPoint: params.bottomMiddlePoint.getTargetPoint(
-        this.angle + Math.PI / 2,
-        -this.width / 2
-      ),
-      angle: this.angle,
-      width: this.width,
-      length: params.length,
-    })
+  }
+
+  /**
+   * 计算道路的宽度
+   */
+  calculateWidth(params: RoadGeometryParams) {
+    const entranceWidth = params.entrance.lanes.reduce(
+      (acc, lane) => acc + lane.width + lane.dividerWidth,
+      0
+    )
+    const exitWidth = params.exit.lanes.reduce(
+      (acc, lane) => acc + lane.width + lane.dividerWidth,
+      0
+    )
+    const dividerWidth = params.groupDividerWidth
+    return {
+      entranceWidth,
+      exitWidth,
+      dividerWidth,
+      totalWidth: entranceWidth + exitWidth + dividerWidth,
+    }
   }
 
   /**
@@ -75,9 +95,9 @@ export class RoadGeometry {
   convertToPixels(scale: number) {
     this.width = this.width * scale
     this.length = this.length * scale
+    this.dividerBoundary.convertToPixels(scale)
     this.entrance.convertToPixels(scale)
     this.exit.convertToPixels(scale)
-    this.dividerBoundary.convertToPixels(scale)
     this.boundary.convertToPixels(scale)
   }
 

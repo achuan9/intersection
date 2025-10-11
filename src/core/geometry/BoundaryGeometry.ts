@@ -41,11 +41,11 @@ export class BoundaryGeometry {
    */
   static calculatePoints(startPoint: PointGeometry, angle: number, width: number, length: number) {
     const point2 = startPoint.getTargetPoint(angle, length)
-    const perpAngle = angle + Math.PI / 2
+    const perpAngle = angle + 90
     const perpPoint = point2.getTargetPoint(perpAngle, width)
     const perpPoint2 = startPoint.getTargetPoint(perpAngle, width)
     //
-    return [startPoint, point2, perpPoint, perpPoint2] // 左、上、右、下
+    return [startPoint.clone(), point2, perpPoint, perpPoint2] // 左、上、右、下
   }
 
   get left(): PointGeometry {

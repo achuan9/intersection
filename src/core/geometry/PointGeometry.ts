@@ -12,10 +12,6 @@ export class PointGeometry {
     this.y = params.y
   }
 
-  static from(point: PointGeometryParams) {
-    return new PointGeometry(point)
-  }
-
   /**
    * 将x或者y增加一个值, 返回新的点
    */
@@ -64,6 +60,7 @@ export class PointGeometry {
    * 通过角度和距离计算目标点
    */
   getTargetPoint(angle: number, distance: number) {
+    angle = angle * (Math.PI / 180)
     return new PointGeometry({
       x: this.x + Math.cos(angle) * distance,
       y: this.y + Math.sin(angle) * distance,
@@ -78,5 +75,12 @@ export class PointGeometry {
       x: (this.x + point.x) / 2,
       y: (this.y + point.y) / 2,
     })
+  }
+
+  /**
+   * 克隆一个点
+   */
+  clone() {
+    return new PointGeometry({ x: this.x, y: this.y })
   }
 }

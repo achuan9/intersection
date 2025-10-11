@@ -50,6 +50,6 @@ console.log(renderer)
 }
 .intersection-svg {
   height: 100%;
-  border: 1px solid var(--el-color-success);
+  /* border: 1px solid var(--el-color-success); */
 }
 </style>

@@ -21,7 +21,6 @@ export class SVGRenderer extends BaseRenderer {
     this.svgStrArr.push(`<g transform="translate(${config.width / 2}, ${config.height / 2})">`)
     // 构造函数完成后，执行渲染
     this.doRender(this.intersectionGeometry)
-    console.log(this.intersectionGeometry)
   }
 
   get svgStr(): string {
@@ -41,10 +40,19 @@ export class SVGRenderer extends BaseRenderer {
     return path
   }
 
-  protected renderCenter(intersection: IntersectionGeometry, styles: IntersectionStyles['center']) {
+  protected renderOutline(
+    intersection: IntersectionGeometry,
+    styles: IntersectionStyles['outline']
+  ) {
+    const points: PointGeometry[] = []
+    intersection.roads.forEach((road) => {
+      points.push(...road.boundary.points)
+    })
+    const d = this.pointsToPathData(points)
     this.svgStrArr.push(
-      `<circle cx="${intersection.center.x}" cy="${intersection.center.y}" r="${intersection.centerRadius}" fill="${styles.fill}" stroke="${styles.stroke}" stroke-width="${styles.strokeWidth}" />`
+      `<path class="road-boundary" d="${d}" fill="${styles.fill}" stroke="${styles.stroke}" stroke-width="${styles.strokeWidth}" />`
     )
+    // this.renderDebugPoints(points)
   }
   protected renderRoadDivider(
     dividerBoundary: BoundaryGeometry,
@@ -56,34 +64,42 @@ export class SVGRenderer extends BaseRenderer {
     )
     // this.renderDebugPoints(dividerBoundary.points)
   }
-  protected renderRoadBoundary(
-    boundary: BoundaryGeometry,
-    styles: IntersectionStyles['road']['boundary']
-  ): void {
-    const d = this.pointsToPathData(boundary.points)
-    this.svgStrArr.push(
-      // `<rect x="${boundary.left.x}" y="${boundary.left.y}" width="${boundary.length}" height="${boundary.width}" fill="${styles.fill}" style="transform: rotate(${boundary.angle}rad);transform-origin: top left;" />`
-      `<path class="road-boundary" d="${d}" fill="${styles.fill}" stroke="${styles.stroke}" stroke-width="${styles.strokeWidth}" />`
-    )
-    // this.svgStrArr.push(`</g>`)
-    this.renderDebugPoints(boundary.points)
-  }
+
   protected renderEntranceLane(
     lane: LaneGeometry,
     styles: IntersectionStyles['road']['entrance']['lane']
   ): void {
-    const d = this.pointsToPathData(lane.boundary.points)
+    // const d = this.pointsToPathData(lane.boundary.points)
+    // this.svgStrArr.push(
+    //   `<path class="entrance-lane" id="entrance-lane-${lane.id}" d="${d}" fill="${styles.boundary.fill}" stroke="${styles.boundary.stroke}" stroke-width="${styles.boundary.strokeWidth}" />`
+    // )
+  }
+
+  protected renderEntranceLaneDivider(
+    lane: LaneGeometry,
+    styles: IntersectionStyles['road']['entrance']['lane']
+  ): void {
+    const d = this.pointsToPathData(lane.dividerBoundary.points)
     this.svgStrArr.push(
-      `<path class="entrance-lane" id="entrance-lane-${lane.id}" d="${d}" fill="${styles.boundary.fill}" stroke="${styles.boundary.stroke}" stroke-width="${styles.boundary.strokeWidth}" />`
+      `<path class="entrance-lane-divider" id="entrance-lane-divider-${lane.id}" d="${d}" fill="${styles.dividerBoundary.fill}" stroke="${styles.dividerBoundary.stroke}" stroke-width="${styles.dividerBoundary.strokeWidth}" />`
     )
   }
   protected renderExitLane(
     lane: LaneGeometry,
     styles: IntersectionStyles['road']['exit']['lane']
   ): void {
-    const d = this.pointsToPathData(lane.boundary.points)
+    // const d = this.pointsToPathData(lane.boundary.points)
+    // this.svgStrArr.push(
+    //   `<path class="exit-lane" id="exit-lane-${lane.id}" d="${d}" fill="${styles.boundary.fill}" stroke="${styles.boundary.stroke}" stroke-width="${styles.boundary.strokeWidth}" />`
+    // )
+  }
+  protected renderExitLaneDivider(
+    lane: LaneGeometry,
+    styles: IntersectionStyles['road']['exit']['lane']
+  ): void {
+    const d = this.pointsToPathData(lane.dividerBoundary.points)
     this.svgStrArr.push(
-      `<path class="exit-lane" id="exit-lane-${lane.id}" d="${d}" fill="${styles.boundary.fill}" stroke="${styles.boundary.stroke}" stroke-width="${styles.boundary.strokeWidth}" />`
+      `<path class="exit-lane-divider" id="exit-lane-divider-${lane.id}" d="${d}" fill="${styles.dividerBoundary.fill}" stroke="${styles.dividerBoundary.stroke}" stroke-width="${styles.dividerBoundary.strokeWidth}" />`
     )
   }
 
