@@ -7,7 +7,7 @@ export const exampleIntersectionModel: IntersectionModel = {
     {
       id: 'road-0',
       angle: 0,
-      length: 40,
+      length: 30,
       groupDividerWidth: 0.6,
       entrance: {
         id: 'road-0-entrance',
@@ -43,7 +43,7 @@ export const exampleIntersectionModel: IntersectionModel = {
     {
       id: 'road-1',
       angle: 90,
-      length: 40,
+      length: 30,
       groupDividerWidth: 0.4,
       entrance: {
         id: 'road-1-entrance',
@@ -79,7 +79,7 @@ export const exampleIntersectionModel: IntersectionModel = {
     {
       id: 'road-2',
       angle: 180,
-      length: 40,
+      length: 30,
       groupDividerWidth: 0.4,
       entrance: {
         id: 'road-2-entrance',
@@ -115,7 +115,7 @@ export const exampleIntersectionModel: IntersectionModel = {
     {
       id: 'road-3',
       angle: 270,
-      length: 40,
+      length: 30,
       groupDividerWidth: 0.4,
       entrance: {
         id: 'road-3-entrance',

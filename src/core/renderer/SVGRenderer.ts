@@ -79,10 +79,14 @@ export class SVGRenderer extends BaseRenderer {
     lane: LaneGeometry,
     styles: IntersectionStyles['road']['entrance']['lane']
   ): void {
-    const d = this.pointsToPathData(lane.dividerBoundary.points)
-    this.svgStrArr.push(
-      `<path class="entrance-lane-divider" id="entrance-lane-divider-${lane.id}" d="${d}" fill="${styles.dividerBoundary.fill}" stroke="${styles.dividerBoundary.stroke}" stroke-width="${styles.dividerBoundary.strokeWidth}" />`
-    )
+    const str = `<line class="entrance-lane-divider" id="entrance-lane-divider-${lane.id}" x1="${
+      lane.dividerBoundary.points[0].x
+    }" y1="${lane.dividerBoundary.points[0].y}" x2="${lane.dividerBoundary.points[1].x}" y2="${
+      lane.dividerBoundary.points[1].y
+    }" stroke="${styles.dividerBoundary.fill}" stroke-width="${
+      lane.dividerBoundary.width
+    }" stroke-dasharray="${this.scale * 1}"/>`
+    this.svgStrArr.push(str)
   }
   protected renderExitLane(
     lane: LaneGeometry,

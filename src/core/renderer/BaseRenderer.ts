@@ -72,7 +72,7 @@ export abstract class BaseRenderer {
   protected mergeDefaultStyles(styles?: Partial<IntersectionStyles>): IntersectionStyles {
     const defaultStyles: IntersectionStyles = {
       outline: {
-        fill: 'rgba(255, 255, 255, 0.7)',
+        fill: 'rgba(13, 110, 253, 0.7)',
         stroke: '#000000',
         strokeWidth: 1,
       },
@@ -95,7 +95,7 @@ export abstract class BaseRenderer {
               strokeWidth: 0,
             },
             dividerBoundary: {
-              fill: 'rgba(255, 0, 255, 1)',
+              fill: '#fff',
               stroke: '',
               strokeWidth: 0,
             },
@@ -109,7 +109,7 @@ export abstract class BaseRenderer {
               strokeWidth: 0,
             },
             dividerBoundary: {
-              fill: 'rgb(211, 211, 32)',
+              fill: '#fff',
               stroke: '',
               strokeWidth: 0,
             },
