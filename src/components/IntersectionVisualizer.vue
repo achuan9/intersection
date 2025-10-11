@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps } from 'vue'
+import { computed, defineProps } from 'vue'
 import { SVGRenderer, IntersectionModel } from '../core/renderer'
 import SvgGrid from './SvgGrid.vue'
 
@@ -34,9 +34,10 @@ const rendererConfig = {
   height: viewBox.maxY - viewBox.minY,
 }
 
-// 创建渲染器
-const renderer = new SVGRenderer(props.intersectionModel, rendererConfig)
-console.log(renderer)
+// 使用 computed 创建响应式渲染器
+const renderer = computed(() => {
+  return new SVGRenderer(props.intersectionModel, rendererConfig)
+})
 </script>
 
 <style scoped>
